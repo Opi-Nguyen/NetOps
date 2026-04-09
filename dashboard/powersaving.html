@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PowerSaving Dashboard</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicons/favicon-32x32.png" />
+    <link rel="stylesheet" href="../assets/css/theme.min.css" />
+    <link rel="stylesheet" href="../assets/css/user.min.css" />
+    <link rel="stylesheet" href="../assets/css/powersaving-demo.css" />
+  </head>
+  <body>
+    <div class="ps-app">
+      <aside class="ps-sidebar d-flex flex-column p-3 p-lg-4">
+        <div class="ps-brand d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <div class="fs-4 fw-bold">PowerSaving</div>
+            <div class="small text-body-secondary">4G Network Energy Saving</div>
+          </div>
+        </div>
+
+        <nav class="nav nav-pills flex-column gap-2 mb-4">
+          <a class="nav-link active d-flex align-items-center gap-2" href="./powersaving.html">
+            <i data-feather="home"></i>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-link d-flex align-items-center gap-2" href="./network-policy-setting.html">
+            <i data-feather="sliders"></i>
+            <span>Network Policy Setting</span>
+          </a>
+          <a class="nav-link d-flex align-items-center gap-2" href="./impact-progress.html">
+            <i data-feather="activity"></i>
+            <span>Impact Progress</span>
+          </a>
+          <a class="nav-link d-flex align-items-center gap-2" href="./systemlogs.html">
+            <i data-feather="file-text"></i>
+            <span>System Logs</span>
+          </a>
+        </nav>
+
+        <div class="mt-auto">
+          <div class="ps-card">
+            <div class="card-body">
+              <div class="small text-body-secondary mb-2">Execution today</div>
+              <div class="fs-4 fw-bold" id="todayImpactTotal">0</div>
+              <div class="small text-body-secondary mt-2">All power-saving actions executed today</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="ps-main">
+        <header class="ps-topbar d-flex align-items-center justify-content-between px-3 px-lg-4">
+          <div>
+            <h1 class="h4 mb-1">PowerSaving Dashboard</h1>
+            <div class="text-body-secondary small">4G cell and site energy-saving monitoring with MIMO sleep and cell sleep</div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-primary btn-sm" id="themeToggle" type="button">Dark mode</button>
+          </div>
+        </header>
+
+        <section class="ps-page">
+          <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-3">
+              <div class="ps-stat-stack">
+                <div class="ps-metric-card">
+                  <div class="ps-metric-label">Total deployed cells</div>
+                  <div class="ps-metric-value" id="deployedCells">0</div>
+                  <div class="ps-metric-sub">Cells with power-saving policy activated</div>
+                </div>
+                <div class="ps-metric-card">
+                  <div class="ps-metric-label">Total deployed sites</div>
+                  <div class="ps-metric-value" id="deployedSites">0</div>
+                  <div class="ps-metric-sub">4G sites participating in the program</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-3">
+              <div class="ps-stat-stack">
+                <div class="ps-metric-card">
+                  <div class="ps-metric-label">Total blacklisted cells</div>
+                  <div class="ps-metric-value" id="blacklistedCells">0</div>
+                  <div class="ps-metric-sub">Cells excluded from automated impact</div>
+                </div>
+                <div class="ps-metric-card">
+                  <div class="ps-metric-label">Blacklist ratio</div>
+                  <div class="ps-metric-value" id="blacklistRatio">0%</div>
+                  <div class="ps-metric-sub">Blacklisted cells over total deployed cells</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+              <div class="card ps-card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <div>
+                    <h2 class="h5 mb-1">Top 5 provinces by energy saving</h2>
+                    <div class="small text-body-secondary">Values in parentheses show total electricity cost saving</div>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <ul class="ps-list-clean" id="topSavingsList"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-6">
+              <div class="card ps-card h-100">
+                <div class="card-header">
+                  <h2 class="h5 mb-1">Amount saved</h2>
+                  <div class="small text-body-secondary">Two saving channels: MIMO sleep and cell sleep</div>
+                </div>
+                <div class="card-body">
+                  <div id="contactsCreatedChart" class="ps-chart"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-3">
+              <div class="card ps-card h-100">
+                <div class="card-header">
+                  <h2 class="h5 mb-1">Total impacts today</h2>
+                  <div class="small text-body-secondary">Daily execution distribution by action result</div>
+                </div>
+                <div class="card-body" id="impactTypeList"></div>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-3">
+              <div class="ps-kpi-pair h-100">
+                <div class="ps-kpi-box">
+                  <div class="small text-body-secondary mb-2">Monthly impacts</div>
+                  <div class="h6 mb-2">Energy-saving impacts</div>
+                  <div class="display-6 fw-bold mb-2" id="monthSavingValue">$0</div>
+                  <div class="small text-success">+16.8% vs previous month</div>
+                </div>
+                <div class="ps-kpi-box">
+                  <div class="small text-body-secondary mb-2">Monthly impacts</div>
+                  <div class="h6 mb-2">Rollback / autowake impacts</div>
+                  <div class="display-6 fw-bold mb-2" id="monthRollbackValue">0</div>
+                  <div class="small text-info">+5.4% vs previous month</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-12 col-xl-7">
+              <div class="card ps-card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <div>
+                    <h2 class="h5 mb-1">Total saving amount</h2>
+                    <div class="small text-body-secondary">Monthly trend for MIMO sleep, cell sleep, and combined saving</div>
+                  </div>
+                  <div class="fw-bold" id="yearSavingsHeadline">$0</div>
+                </div>
+                <div class="card-body">
+                  <div id="savingsByModeChart" class="ps-chart"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-5">
+              <div class="card ps-card h-100">
+                <div class="card-header">
+                  <h2 class="h5 mb-1">Saving amount by region</h2>
+                  <div class="small text-body-secondary">Region 1, Region 2, and Region 3 split by saving mode</div>
+                </div>
+                <div class="card-body">
+                  <div id="regionSavingChart" class="ps-chart ps-chart-sm mb-3"></div>
+                  <div class="table-responsive">
+                    <table class="table ps-table align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Saving mode</th>
+                          <th>Region 1</th>
+                          <th>Region 2</th>
+                          <th>Region 3</th>
+                          <th>Total</th>
+                        </tr>
+                      </thead>
+                      <tbody id="regionSavingTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-12 col-xl-6">
+              <div class="card ps-card h-100">
+                <div class="card-header">
+                  <h2 class="h5 mb-1">OSS error rate</h2>
+                  <div class="small text-body-secondary">Error ratio by OSS execution endpoint</div>
+                </div>
+                <div class="card-body">
+                  <div id="ossErrorChart" class="ps-chart ps-chart-sm"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+              <div class="card ps-card h-100">
+                <div class="card-header">
+                  <h2 class="h5 mb-1">Bad cell ratio by region</h2>
+                  <div class="small text-body-secondary">Bad CQI cells and bad throughput cells by region</div>
+                </div>
+                <div class="card-body">
+                  <div id="badCellRatioChart" class="ps-chart ps-chart-sm"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      window.PowerSavingConfig = {
+        currency: 'USD',
+        exchangeRateVndPerUsd: 24500,
+        locale: 'en-US'
+      };
+    </script>
+    <script src="../vendors/echarts/echarts.min.js"></script>
+    <script src="../vendors/bootstrap/bootstrap.min.js"></script>
+    <script src="../vendors/feather-icons/feather.min.js"></script>
+    <script src="../assets/js/dashboards/powersaving-dashboard.js"></script>
+  </body>
+</html>
